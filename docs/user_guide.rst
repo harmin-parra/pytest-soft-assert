@@ -216,8 +216,8 @@ YIELDS: The information of the captured exception as an `ExceptionInfo <https://
   with soft_assert.raises(ArithmeticError) as excinfo:
       5 / 0
   # Examine the raised exception (type and value)
-  print(excinfo.type)
-  print(excinfo.value.args):
+  print(excinfo.typename)
+  print(excinfo.value):
 
   with soft_assert.raises(match="division by zero"):
       y / 0

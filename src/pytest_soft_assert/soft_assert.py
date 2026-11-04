@@ -2,7 +2,7 @@ import pytest
 import re
 from contextlib import contextmanager
 from pytest import ExceptionInfo
-from typing import Iterable, Literal
+from typing import Iterable, Literal, Optional
 from .exception import SoftAssertionError
 
 
@@ -16,7 +16,7 @@ class SoftAssert:
           - XFailed if the soft assertion mode is 'xfail'.
 
         Args:
-            fail_mode (str): The soft assertion mode. Possible values: 'fail' or 'xfail'.
+            fail_mode (str): The soft assertion mode. Accepted values: 'fail' or 'xfail'. Default value: 'fail'.
         """
         self._fail_mode: Literal['fail', 'xfail'] = None
         self._already_failed: bool = False
@@ -33,7 +33,7 @@ class SoftAssert:
           - XFailed if the soft assertion mode is 'xfail'.
 
         Args:
-            fail_mode (str): The soft assertion mode. Possible values: 'fail' or 'xfail'.
+            fail_mode (str): The soft assertion mode. Accepted values: 'fail' or 'xfail'.
         """
         if fail_mode in ('fail', 'xfail'):
             self._fail_mode = fail_mode
@@ -62,7 +62,7 @@ class SoftAssert:
     # Method-style verifications
     #
 
-    def verify(self, condition: bool, msg: str = None) -> None:
+    def verify(self, condition: bool, msg: Optional[str] = None) -> None:
         """
         Verify a condition.
 
@@ -73,7 +73,7 @@ class SoftAssert:
         if not condition:
             self._exc.add_note(_build_exception_message(None, msg))
 
-    def equal(self, actual: object, expected: object, msg: str = None) -> None:
+    def equal(self, actual: object, expected: object, msg: Optional[str] = None) -> None:
         """
         Verify two values are equals.
 
@@ -87,7 +87,7 @@ class SoftAssert:
                 _build_exception_message(f"Expected: '{expected}', got: '{actual}'", msg)
             )
 
-    def not_equal(self, actual: object, unexpected: object, msg: str = None) -> None:
+    def not_equal(self, actual: object, unexpected: object, msg: Optional[str] = None) -> None:
         """
         Verify two values are different.
 
@@ -101,7 +101,7 @@ class SoftAssert:
                 _build_exception_message(f"Unexpected: '{unexpected}'", msg)
             )
 
-    def true(self, condition: bool, msg: str = None) -> None:
+    def true(self, condition: bool, msg: Optional[str] = None) -> None:
         """
         Verify a condition is true.
 
@@ -114,7 +114,7 @@ class SoftAssert:
                 _build_exception_message(f"Expected: 'True'", msg)
             )
 
-    def false(self, condition: bool, msg: str = None) -> None:
+    def false(self, condition: bool, msg: Optional[str] = None) -> None:
         """
         Verify a condition is false.
 
@@ -127,7 +127,7 @@ class SoftAssert:
                 _build_exception_message(f"Expected: 'False'", msg)
             )
 
-    def none(self, obj: object, msg: str = None) -> None:
+    def none(self, obj: object, msg: Optional[str] = None) -> None:
         """
         Verify a value is None.
 
@@ -140,7 +140,7 @@ class SoftAssert:
                 _build_exception_message(f"Expected: 'None', got: '{obj}'", msg)
             )
 
-    def not_none(self, obj: object, msg: str = None) -> None:
+    def not_none(self, obj: object, msg: Optional[str] = None) -> None:
         """
         Verify a value is not None.
 
@@ -153,7 +153,7 @@ class SoftAssert:
                 _build_exception_message(f"Unexpected: 'None'", msg)
             )
 
-    def instance_of(self, obj: object, clazz: type, msg=None) -> None:
+    def instance_of(self, obj: object, clazz: type, msg: Optional[str] = None) -> None:
         """
         Verify a value is an instance of class.
 
@@ -167,7 +167,7 @@ class SoftAssert:
                 _build_exception_message(f"Expected: '{clazz.__name__}', got: '{type(obj).__name__}'", msg)
             )
 
-    def not_instance_of(self, obj: object, clazz: type, msg: str = None) -> None:
+    def not_instance_of(self, obj: object, clazz: type, msg: Optional[str] = None) -> None:
         """
         Verify a value is not an instance of class.
 
@@ -189,9 +189,9 @@ class SoftAssert:
     @contextmanager
     def raises(
         self,
-        expected_exception: type[Exception] | tuple[type[Exception]] = None,
-        match: str = None,
-        msg: str = None
+        expected_exception: Optional[type[Exception] | tuple[type[Exception]]] = None,
+        match: Optional[str] = None,
+        msg: Optional[str] = None
     ) -> ExceptionInfo:
         """
         Verify that a code block raises an exception type or one of its subclasses.
@@ -263,9 +263,9 @@ class SoftAssert:
     @contextmanager
     def does_not_raise(
         self,
-        unexpected_exception: type[Exception] | tuple[type[Exception]] = None,
-        match: str = None,
-        msg: str = None
+        unexpected_exception: Optional[type[Exception] | tuple[type[Exception]]] = None,
+        match: Optional[str] = None,
+        msg: Optional[str] = None
     ) -> ExceptionInfo:
         """
         Verify that a code block raises does not raise an exception type or one of its subclasses.
@@ -329,7 +329,7 @@ class SoftAssert:
                 )
 
 
-def _get_matching_type(arg: type[Exception], collection: Iterable[type[[Exception]]]) -> str:
+def _get_matching_type(arg: type[Exception], collection: Iterable[type[[Exception]]]) -> Optional[str]:
     """
     Get the name of the matching exception class or super class type in a collection.
     
@@ -342,7 +342,7 @@ def _get_matching_type(arg: type[Exception], collection: Iterable[type[[Exceptio
     return None
 
 
-def _build_exception_message(reason: str = None, msg: str = None) -> str:
+def _build_exception_message(reason: Optional[str] = None, msg: Optional[str] = None) -> str:
     """
     Build the soft assertion failure message.
     """
