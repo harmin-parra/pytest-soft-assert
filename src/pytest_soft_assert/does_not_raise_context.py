@@ -92,7 +92,7 @@ def _build_default_message(
     unexpected_match = unexpected_match if matched_regex else None
     matched_exception_str = get_matching_type(raised_exception.type, unexpected_exception)
     exc_details = _get_exception_details_msg(get_exception_details(raised_exception))
-    if matched_exception_str and unexpected_exception:
+    if matched_exception_str and unexpected_match:
         message = (
             f"Unexpected exception: {matched_exception_str} "
             f"with match: '{unexpected_match}' found in "
