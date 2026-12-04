@@ -1,9 +1,9 @@
 import pytest
-import re
-from contextlib import contextmanager
-from pytest import ExceptionInfo
-from typing import Iterable, Literal, Optional
+from typing import Literal, Optional
+from pytest_soft_assert.raise_context import RaisesContext
+from pytest_soft_assert.does_not_raise_context import DoesNotRaiseContext
 from .exception import SoftAssertionError
+from .common import build_assertion_message
 
 
 class SoftAssert:
@@ -16,7 +16,7 @@ class SoftAssert:
           - XFailed if the soft assertion mode is 'xfail'.
 
         Args:
-            fail_mode (str): The soft assertion mode. Accepted values: 'fail' or 'xfail'. Default value: 'fail'.
+            fail_mode: The soft assertion mode.
         """
         self._fail_mode: Literal['fail', 'xfail'] = None
         self._already_failed: bool = False
@@ -33,7 +33,7 @@ class SoftAssert:
           - XFailed if the soft assertion mode is 'xfail'.
 
         Args:
-            fail_mode (str): The soft assertion mode. Accepted values: 'fail' or 'xfail'.
+            fail_mode: The soft assertion mode.
         """
         if fail_mode in ('fail', 'xfail'):
             self._fail_mode = fail_mode
@@ -67,24 +67,28 @@ class SoftAssert:
         Verify a condition.
 
         Args:
-            condition (bool): The condition to verify.
-            msg (str): The message to display if the verification fails.
+            condition: The condition to verify.
+            msg: The message to display if the verification fails.
         """
         if not condition:
-            self._exc.add_note(_build_exception_message(None, msg))
+            self._exc.add_note(build_assertion_message(None, msg))
 
     def equal(self, actual: object, expected: object, msg: Optional[str] = None) -> None:
         """
         Verify two values are equals.
 
         Args:
-            actual (object): The first value to compare.
-            expected (object): The second value to compare.
-            msg (str): The message to display if the verification fails.
+            actual: The first value to compare.
+            expected: The second value to compare.
+            msg: The message to display if the verification fails.
         """
         if expected != actual:
+            if isinstance(expected, str):
+                expected = f'{expected}'
+            if isinstance(actual, str):
+                expected = f'{actual}'
             self._exc.add_note(
-                _build_exception_message(f"Expected: '{expected}', got: '{actual}'", msg)
+                build_assertion_message(f"Expected: {expected}, got: {actual}", msg)
             )
 
     def not_equal(self, actual: object, unexpected: object, msg: Optional[str] = None) -> None:
@@ -92,13 +96,15 @@ class SoftAssert:
         Verify two values are different.
 
         Args:
-            actual (object): The first value to compare.
-            unexpected (object): The second value to compare.
-            msg (str): The message to display if the verification fails.
+            actual: The first value to compare.
+            unexpected: The second value to compare.
+            msg: The message to display if the verification fails.
         """
         if unexpected == actual:
+            if isinstance(unexpected, str):
+                unexpected = f'{unexpected}'
             self._exc.add_note(
-                _build_exception_message(f"Unexpected: '{unexpected}'", msg)
+                build_assertion_message(f"Unexpected: {unexpected}", msg)
             )
 
     def true(self, condition: bool, msg: Optional[str] = None) -> None:
@@ -106,12 +112,12 @@ class SoftAssert:
         Verify a condition is true.
 
         Args:
-            condition (bool): The condition to verify.
-            msg (str): The message to display if the verification fails.
+            condition: The condition to verify.
+            msg: The message to display if the verification fails.
         """
         if not condition:
             self._exc.add_note(
-                _build_exception_message(f"Expected: 'True'", msg)
+                build_assertion_message(f"Expected: True", msg)
             )
 
     def false(self, condition: bool, msg: Optional[str] = None) -> None:
@@ -119,12 +125,12 @@ class SoftAssert:
         Verify a condition is false.
 
         Args:
-            condition (bool): The condition to verify.
-            msg (str): The message to display if the verification fails.
+            condition: The condition to verify.
+            msg: The message to display if the verification fails.
         """
         if condition:
             self._exc.add_note(
-                _build_exception_message(f"Expected: 'False'", msg)
+                build_assertion_message(f"Expected: False", msg)
             )
 
     def none(self, obj: object, msg: Optional[str] = None) -> None:
@@ -132,12 +138,12 @@ class SoftAssert:
         Verify a value is None.
 
         Args:
-            obj (object): The value to verify.
-            msg (str): The message to display if the verification fails.
+            obj: The value to verify.
+            msg: The message to display if the verification fails.
         """
         if obj is not None:
             self._exc.add_note(
-                _build_exception_message(f"Expected: 'None', got: '{obj}'", msg)
+                build_assertion_message(f"Expected: None, got: {obj}", msg)
             )
 
     def not_none(self, obj: object, msg: Optional[str] = None) -> None:
@@ -145,12 +151,12 @@ class SoftAssert:
         Verify a value is not None.
 
         Args:
-            obj (object): The value to verify.
-            msg (str): The message to display if the verification fails.
+            obj : The value to verify.
+            msg: The message to display if the verification fails.
         """
         if obj is None:
             self._exc.add_note(
-                _build_exception_message(f"Unexpected: 'None'", msg)
+                build_assertion_message(f"Unexpected: None", msg)
             )
 
     def instance_of(self, obj: object, clazz: type, msg: Optional[str] = None) -> None:
@@ -158,13 +164,13 @@ class SoftAssert:
         Verify a value is an instance of class.
 
         Args:
-            obj (object): The value to verify.
-            clazz (type):  The expected class-type.
-            msg (str): The message to display if the verification fails.
+            obj: The value to verify.
+            clazz:  The expected class-type.
+            msg: The message to display if the verification fails.
         """
         if not isinstance(obj, clazz):
             self._exc.add_note(
-                _build_exception_message(f"Expected: '{clazz.__name__}', got: '{type(obj).__name__}'", msg)
+                build_assertion_message(f"Expected: {clazz.__name__}, got: {type(obj).__name__}", msg)
             )
 
     def not_instance_of(self, obj: object, clazz: type, msg: Optional[str] = None) -> None:
@@ -172,20 +178,69 @@ class SoftAssert:
         Verify a value is not an instance of class.
 
         Args:
-            obj (object): The value to verify.
-            clazz (type):  The unexpected class-type.
-            msg (str): The message to display if the verification fails.
+            obj: The value to verify.
+            clazz:  The unexpected class-type.
+            msg: The message to display if the verification fails.
         """
         msg = msg + '\n' if msg else ''
         if isinstance(obj, clazz):
             self._exc.add_note(
-                _build_exception_message(f"Unexpected: '{clazz.__name__}'", msg)
+                build_assertion_message(f"Unexpected: {clazz.__name__}", msg)
             )
 
     #
     # Context managers for exception verifications
     #
 
+    def raises(
+        self,
+        expected_exception: Optional[type[Exception] | tuple[type[Exception]]] = None,
+        match: Optional[str] = None,
+        msg: str = None
+    ):
+        """
+        Verify that a code block raises an exception type or one of its subclasses.
+
+        Args:
+            expected_exception: The exception(s) to verify.
+            match: The text or regular expression to verify in the exception string exc_repr and its notes.
+            msg: The message to display if the verification fails.
+
+        Yields:
+            Exceptioninfo: The information about the captured exception.
+        """
+        return RaisesContext(
+            self,
+            expected_exception,
+            match,
+            msg
+        )
+
+    def does_not_raise(
+        self,
+        unexpected_exception: Optional[type[Exception] | tuple[type[Exception]]] = None,
+        match: Optional[str] = None,
+        msg: str = None
+    ):
+        """
+        Verify that a code block raises does not raise an exception type or one of its subclasses.
+
+        Args:
+            unexpected_exception: The exception(s) to verify.
+            match: The text or regular expression to verify in the exception string representation and its notes.
+            msg: The message to display if the verification fails.
+
+        Yields:
+            Exceptioninfo: The information about the captured exception.
+        """
+        return DoesNotRaiseContext(
+            self,
+            unexpected_exception,
+            match,
+            msg
+        )
+
+    '''
     @contextmanager
     def raises(
         self,
@@ -231,21 +286,21 @@ class SoftAssert:
                 check_match = True and match not in (None, "", r'^$')
             elif exc_label is not None:
                 # Unexpected exception was raised → record soft failure
-                self._exc.add_note(_build_exception_message(
+                self._exc.add_note(build_assertion_message(
                     f"Expected exception: '{exc_label}', got: '{type(e).__name__}'", msg)
                 )
         else:
             # No exception was raised → record soft failure
             if exc_label is not None and match is not None:
-                self._exc.add_note(_build_exception_message(
+                self._exc.add_note(build_assertion_message(
                     f"Expected exception: '{exc_label}' with match: '{match}', but nothing was raised", msg)
                 )
             if exc_label is not None and match is None:
-                self._exc.add_note(_build_exception_message(
+                self._exc.add_note(build_assertion_message(
                     f"Expected exception: '{exc_label}', but nothing was raised", msg)
                 )
             if exc_label is None and match is not None:
-                self._exc.add_note(_build_exception_message(
+                self._exc.add_note(build_assertion_message(
                     f"Expected exception with match: '{match}', but nothing was raised", msg)
                 )
 
@@ -256,7 +311,7 @@ class SoftAssert:
             exc_repr = f"the exception representation '{excinfo.value}'"
             if notes:
                 exc_repr += f" or notes {notes}"
-            self._exc.add_note(_build_exception_message(
+            self._exc.add_note(build_assertion_message(
                 f"Match '{match}' not found in {exc_repr}'", msg)
             )
 
@@ -310,7 +365,7 @@ class SoftAssert:
 
         # Record soft failure
         if exc_raised and len(unexpected_exception) > 0 and match is None:
-            self._exc.add_note(_build_exception_message(
+            self._exc.add_note(build_assertion_message(
                 f"Unexpected exception: '{exc_raised}'", msg)
             )
 
@@ -320,52 +375,11 @@ class SoftAssert:
             if notes:
                 exc_repr += f" or notes {notes}"
             if exc_raised is None or len(unexpected_exception) == 0:
-                self._exc.add_note(_build_exception_message(
+                self._exc.add_note(build_assertion_message(
                     f"Unexpected match '{match}' found in {exc_repr}", msg)
                 )
             else:
-                self._exc.add_note(_build_exception_message(
+                self._exc.add_note(build_assertion_message(
                     f"Unexpected exception: '{exc_raised}' and match: '{match}' found in {exc_repr}", msg)
                 )
-
-
-def _get_matching_type(arg: type[Exception], collection: Iterable[type[[Exception]]]) -> Optional[str]:
-    """
-    Get the name of the matching exception class or super class type in a collection.
-    
-    Returns:
-        str: The name of the matching exception class or super class type. Otherwise, None.
-    """
-    for elem in collection:
-        if arg is elem or issubclass(arg, elem):
-            return elem.__name__
-    return None
-
-
-def _build_exception_message(reason: Optional[str] = None, msg: Optional[str] = None) -> str:
-    """
-    Build the soft assertion failure message.
-    """
-    message = f"SoftAssertionError: {reason}" if reason else "SoftAssertionError"
-    message = f"{message}\n    {msg}" if msg else message
-    return message
-
-
-def _search_matches(excinfo: ExceptionInfo, match: str | re.Pattern[str]) -> bool:
-    """
-    Utility function to find a match in the exception constructor arguments or in its notes.
-    """
-    if match is None:
-        raise Exception("'match' parameter must be string or compiled pattern")
-    # search in exception constructor arguments
-    for arg in excinfo.value.args:
-        result = re.search(match, str(arg))
-        if result:
-            return True
-    # search in exception notes
-    notes = getattr(excinfo.value, "__notes__", [])
-    for note in notes:
-        result = re.search(match, note)
-        if result:
-            return True
-    return False
+    '''

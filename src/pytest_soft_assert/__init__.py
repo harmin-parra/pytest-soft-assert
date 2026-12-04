@@ -25,7 +25,7 @@ def update_test_status(
         return report
 
     # if external_call:
-    #     _debug_message(report, "Called by another plugin\n")
+    #     _debug_message(report, "pytest_soft_assert was called by another plugin\n")
 
     if hasattr(fx_soft._exc, "__notes__"):
         setattr(report, "softexcinfo", fx_soft._get_excinfo())

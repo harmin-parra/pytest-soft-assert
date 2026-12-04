@@ -219,6 +219,7 @@ YIELDS: The information of the captured exception as an `ExceptionInfo <https://
   print("The exception type: ", excinfo.type)
   print("The exception type name: ", excinfo.typename)
   print("The exception value: ", excinfo.value)
+  print("The exception constructor arguments: ", excinfo.value.args)
 
   with soft_assert.raises(match="division by zero"):
       y / 0
