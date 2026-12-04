@@ -206,8 +206,10 @@ Verify that a code block raises an exception type or one of its subclasses.
 PARAMETERS:
 
 * **expected_exception**: The exception(s) to verify. (*optional*)
-* **match**: The text or regular expression to verify in the exception string representation and its notes `(PEP 678) <https://peps.python.org/pep-0678/>`_. (*optional*)
+* **match**: The text or regular expression to verify in the exception string representation and its notes `(PEP 678) <https://peps.python.org/pep-0678/>`_. Cannot be ``""`` or ``r"^$"``. (*optional*)
 * **msg**: The message to display if the verification fails. (*optional*)
+
+**expected_exception** and **match** cannot be ``None`` simultaneously.
 
 YIELDS: The information of the captured exception as an `ExceptionInfo <https://docs.pytest.org/en/stable/reference/reference.html#pytest.ExceptionInfo>`_ object.
 
@@ -240,8 +242,10 @@ Verify that a code block raises does not raise an exception type or one of its s
 PARAMETERS:
 
 * **unexpected_exception**: The exception(s) to verify. (*optional*)
-* **match**: The text or regular expression to verify in the exception string representation and its notes `(PEP 678) <https://peps.python.org/pep-0678/>`_. (*optional*)
+* **match**: The text or regular expression to verify in the exception string representation and its notes `(PEP 678) <https://peps.python.org/pep-0678/>`_. Cannot be ``""`` or ``r"^$"``. (*optional*)
 * **msg**: The message to display if the verification fails. (*optional*)
+
+**unexpected_exception** and **match** cannot be ``None`` simultaneously.
 
 YIELDS: The information of the captured exception as an `ExceptionInfo <https://docs.pytest.org/en/stable/reference/reference.html#pytest.ExceptionInfo>`_ object.
 
@@ -355,7 +359,7 @@ This plugin modifies the status of test results.
 If other Pytest plugins need to read test result status, those plugins need to explicitly call **pytest_soft_assert** plugin to get the updated test result status.
 
 This is a code snippet that other plugins can include:
- 
+
 .. code-block:: python
 
   @pytest.hookimpl(hookwrapper=True)

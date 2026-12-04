@@ -38,6 +38,7 @@ class DoesNotRaiseContext(BaseExceptionContext):
             self.owner._exc.add_note(
                 build_assertion_message(message, self.msg)
             )
+
         return True
 
 
@@ -49,7 +50,7 @@ def _get_exception_details_msg(details: dict[str, Optional[str]]):
     """
     Return the last part of the soft assertion failure message containing
     the constructor arguments and notes of the raised exception.
-    
+
     Args:
         details: A dictionary with `'args'` and `'notes'` keys
                  containing the information of the raised exception.

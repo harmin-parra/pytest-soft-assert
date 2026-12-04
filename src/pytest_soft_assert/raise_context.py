@@ -24,8 +24,8 @@ class RaisesContext(BaseExceptionContext):
     def __exit__(self, exc_type, exc_value, traceback):
         super().__exit__(exc_type, exc_value, traceback)
         if (
-            exc_type is not None and 
-            (self.matched_exception_str or self.exceptions == ())
+            exc_type is not None and
+            (self.matched_exception_str or not self.exceptions)
         ):
             if not self.match or search_matches(self.excinfo, self.match):
                 return True
@@ -47,7 +47,7 @@ def _get_exception_details_msg(details: dict[str, Optional[str]]):
     """
     Return the last part of the soft assertion failure message containing
     the constructor arguments and notes of the raised exception.
-    
+
     Args:
         details: A dictionary with `'args'` and `'notes'` keys
                  containing the information of the raised exception.
@@ -108,7 +108,7 @@ def _build_default_message(
         if expected_exception and expected_match:
             message = (
                 f"Expected exception: {expected_exception_str} "
-                f"with match '{expected_match}', " 
+                f"with match '{expected_match}', "
                 f"got: {raised_exception_str}" + exc_details
             )
         if expected_exception and not expected_match:
@@ -121,7 +121,7 @@ def _build_default_message(
                 f"Expected match '{expected_match}', "
                 f"got: {raised_exception_str}" + exc_details
             )
-    return message 
+    return message
 
 
 def _build_default_message2(
@@ -151,7 +151,7 @@ def _build_default_message2(
         if expected_exception and expected_match:
             message = (
                 f"Expected exception: {expected_exception} "
-                f"with match '{expected_match}', " 
+                f"with match '{expected_match}', "
                 f"got: {raised_exception.typename}" + exc_details
             )
         if expected_exception and not expected_match:
@@ -164,4 +164,4 @@ def _build_default_message2(
                 f"Expected match '{expected_match}', "
                 f"got: {raised_exception.typename}" + exc_details
             )
-    return message 
+    return message
