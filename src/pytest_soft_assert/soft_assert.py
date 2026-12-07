@@ -18,11 +18,8 @@ class SoftAssert:
         Args:
             fail_mode: The soft assertion mode.
         """
-        self._fail_mode: Literal['fail', 'xfail'] = None
-        self._already_failed: bool = False
+        self._fail_mode: Literal['fail', 'xfail'] = "fail"
         self._exc: SoftAssertionError = SoftAssertionError()
-        if fail_mode not in ('fail', 'xfail'):
-            fail_mode = "fail"
         self.set_fail_mode(fail_mode)
 
     def set_fail_mode(self, fail_mode: Literal['fail', 'xfail']) -> None:
@@ -38,21 +35,16 @@ class SoftAssert:
         if fail_mode in ('fail', 'xfail'):
             self._fail_mode = fail_mode
 
-    def _get_excinfo(self) -> pytest.ExceptionInfo:
-        return pytest.ExceptionInfo.from_exc_info((type(self._exc), self._exc, None))
-
     def assert_all(self) -> None:
         """
         Verify that all supplied verifications are true.
+        Stop test execution if a verification is false.
 
         Raises:
             pytest.fail.Exception: If a verification fails and the soft assertion mode is 'fail'.
             pytest.xfail.Exception: If a verification fails and the soft assertion mode is 'xfail'.
         """
-        if self._already_failed:
-            return
         if len(getattr(self._exc, "__notes__", [])) > 0:
-            self._already_failed = True
             if self._fail_mode == "fail":
                 pytest.fail()
             else:
