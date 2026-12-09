@@ -46,9 +46,9 @@ class SoftAssert:
         """
         if len(getattr(self._exc, "__notes__", [])) > 0:
             if self._fail_mode == "fail":
-                pytest.fail()
+                pytest.fail.Exception(pytrace=False)
             else:
-                pytest.xfail()
+                pytest.xfail.Exception(pytrace=False)
 
     #
     # Method-style verifications

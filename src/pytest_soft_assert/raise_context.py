@@ -19,7 +19,7 @@ class RaisesContext(BaseExceptionContext):
         expected_match=None,
         msg=None
     ):
-        super().__init__(owner, expected_exception, expected_match, msg)
+        super().__init__(owner, "raises", expected_exception, expected_match, msg)
 
     def __exit__(self, exc_type, exc_value, traceback):
         super().__exit__(exc_type, exc_value, traceback)
@@ -43,7 +43,7 @@ class RaisesContext(BaseExceptionContext):
 # Utility functions
 #
 
-def _get_exception_details_msg(details: dict[str, Optional[str]]):
+def _get_exception_details_msg(details: dict[str, str]):
     """
     Return the last part of the soft assertion failure message containing
     the constructor arguments and notes of the raised exception.
@@ -57,11 +57,11 @@ def _get_exception_details_msg(details: dict[str, Optional[str]]):
     """
     message = ""
     if details['args'] and details['notes']:
-        message =  f" with value {details['args']} and notes {details['notes']}"
+        message = f" with value {details['args']} and notes {details['notes']}"
     elif details['args'] and not details['notes']:
-        message =  f" with value {details['args']}"
+        message = f" with value {details['args']}"
     elif not details['args'] and details['notes']:
-        message =  f" with notes {details['notes']}"
+        message = f" with notes {details['notes']}"
     else:
         message = " without value or notes"
     return message

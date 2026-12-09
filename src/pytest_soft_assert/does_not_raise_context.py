@@ -17,7 +17,7 @@ class DoesNotRaiseContext(BaseExceptionContext):
         unexpected_match=None,
         msg=None
     ):
-        super().__init__(owner, unexpected_exception, unexpected_match, msg)
+        super().__init__(owner, "does_not_raise", unexpected_exception, unexpected_match, msg)
 
     def __exit__(self, exc_type, exc_value, traceback):
         super().__exit__(exc_type, exc_value, traceback)

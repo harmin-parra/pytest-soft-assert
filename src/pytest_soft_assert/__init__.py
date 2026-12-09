@@ -40,8 +40,9 @@ def update_test_status(
     has_wasxfail = getattr(report, "wasxfail", None) is not None
     has_xfail_marker = item.get_closest_marker("xfail") is not None
 
-    exc = pytest.fail.Exception() if is_fail_mode else pytest.xfail.Exception()
+    exc = pytest.fail.Exception(pytrace=False) if is_fail_mode else pytest.xfail.Exception(pytrace=False)
     excinfo = pytest.ExceptionInfo.from_exc_info((type(exc), exc, None))
+    # excinfo = common.make_exc_info(exc)
 
     if report.outcome == "passed":
         if has_wasxfail:
