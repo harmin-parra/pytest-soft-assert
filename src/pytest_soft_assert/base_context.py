@@ -45,4 +45,4 @@ class BaseExceptionContext(ABC):
         if match in (None, "", r"^$") and exception in (None, ()):
             msg = f"soft_assert.{method}: The 'exception' and 'match' parameters cannot be simultaneously None or empty"
             print(msg, file=sys.stderr)
-            raise ValueError(msg, pytrace=False)
+            raise ValueError(msg)

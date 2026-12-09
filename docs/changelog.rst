@@ -3,6 +3,15 @@ Changelog
 =========
 
 
+1.0.2
+=====
+
+Change
+------
+
+- Supression of the stack trace of the soft_assert raised exception (``SoftAssertionError``).
+
+
 1.0.1
 =====
 
