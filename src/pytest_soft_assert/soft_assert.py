@@ -1,9 +1,9 @@
 import pytest
 from typing import Literal, Optional
-from pytest_soft_assert.raise_context import RaisesContext
-from pytest_soft_assert.does_not_raise_context import DoesNotRaiseContext
+from .context_managers.raises import RaisesContext
+from .context_managers.does_not_raise import DoesNotRaiseContext
 from .exception import SoftAssertionError
-from .common import build_assertion_message
+from .utils import build_assertion_message
 
 
 class SoftAssert:

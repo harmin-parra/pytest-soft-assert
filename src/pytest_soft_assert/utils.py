@@ -1,8 +1,6 @@
 import pytest
 import re
-import sys
 from pytest import ExceptionInfo
-from types import TracebackType
 from typing import Iterable, Optional
 
 
@@ -95,10 +93,9 @@ def exception_tuple_to_str(exceptions: Iterable[type[[Exception]]]) -> Optional[
     return exc_str
 
 
-def make_exc_info(exc: BaseException) -> pytest.ExceptionInfo[BaseException]:
-    """ Build a dummy tracebackType instance. """
-    tb = exc.__traceback__
-    if tb is None:
-        frame = sys._getframe(1)  # caller's frame, not this helper
-        tb = TracebackType(None, frame, frame.f_lasti, frame.f_lineno)
-    return pytest.ExceptionInfo.from_exc_info((type(exc), exc, tb))
+def build_exc_info(exc: pytest.fail.Exception | pytest.xfail.Exception) -> pytest.ExceptionInfo[BaseException]:
+    """ Return an ExceptionInfo object from the given exception type and a dummy tracebackType instance. """
+    try:
+        raise exc
+    except type(exc):
+        return pytest.ExceptionInfo.from_exc_info((type(exc), exc, exc.__traceback__))

@@ -2,7 +2,7 @@ import pytest
 import sys
 from abc import ABC
 from typing import Optional, Any
-from .common import get_matching_type
+from ..utils import get_matching_type
 
 
 class BaseExceptionContext(ABC):
@@ -17,7 +17,7 @@ class BaseExceptionContext(ABC):
         msg: Optional[str] = None,
     ):
         # Parameters validation
-        self._check_constructor_params(method, exception, match)
+        _check_constructor_params(method, exception, match)
         # Setting attributes
         self.owner = owner
         self.match = None if match in (None, "", r"^$") else match
@@ -38,11 +38,12 @@ class BaseExceptionContext(ABC):
         if exc_type is not None:
             self.matched_exception_str = get_matching_type(exc_type, self.exceptions)
 
-    def _check_constructor_params(self, method: str, exception, match):
-        """ Validate the constructor's parameters. """
-        if match in ("", r"^$"):
-            print("Empty matches like '' or r'^$' are ignored.", file=sys.stderr)
-        if match in (None, "", r"^$") and exception in (None, ()):
-            msg = f"soft_assert.{method}: The 'exception' and 'match' parameters cannot be simultaneously None or empty"
-            print(msg, file=sys.stderr)
-            raise ValueError(msg)
+
+def _check_constructor_params(method: str, exception, match):
+    """ Validate BaseExceptionContext constructor's parameters. """
+    if match in ("", r"^$"):
+        print("Empty matches like '' or r'^$' are ignored.", file=sys.stderr)
+    if match in (None, "", r"^$") and exception in (None, ()):
+        msg = f"soft_assert.{method}: The 'exception' and 'match' parameters cannot be simultaneously None or empty"
+        print(msg, file=sys.stderr)
+        raise ValueError(msg)
