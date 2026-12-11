@@ -1,4 +1,3 @@
-import os
 import pytest
 from . import update_test_status
 from .soft_assert import SoftAssert
@@ -41,20 +40,3 @@ def pytest_runtest_makereport(item, call):
     outcome.force_result(report)
     if hasattr(report, "softexcinfo") and hasattr(report.softexcinfo.value, "__notes__"):
         report.sections.append(("Captured soft assertions", "\n\n".join(report.softexcinfo.value.__notes__)))
-
-    """
-    DEBUG = os.getenv("PYTEST_SOFT_ASSERT_DEBUG", "false").lower() == "true"
-    if DEBUG:
-        debug = []
-        if hasattr(report, "soft_assert_message"):
-            debug.append(report.soft_assert_message)
-            delattr(report, "soft_assert_message")
-        if hasattr(report, "soft_assert_before_update"):
-            debug.append(f"Before result update\n{report.soft_assert_before_update}")
-            delattr(report, "soft_assert_before_update")
-        if hasattr(report, "soft_assert_after_update"):
-            debug.append(f"After result update\n{report.soft_assert_after_update}")
-            delattr(report, "soft_assert_after_update")
-        if len(debug) > 0:
-            report.sections.append(("Debug", '\n\n'.join(debug)))
-    """
