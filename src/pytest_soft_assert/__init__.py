@@ -39,7 +39,6 @@ def update_test_status(
 
     exc = pytest.fail.Exception(pytrace=True) if is_fail_mode else pytest.xfail.Exception(pytrace=False)
     excinfo = pytest.ExceptionInfo.from_exc_info((type(exc), exc, None))
-    # excinfo = build_exc_info(exc)
 
     if report.outcome == "passed":
         if has_wasxfail:
@@ -80,10 +79,7 @@ def update_test_status(
 DEBUG = True
 
 
-def _debug_msg(
-    report: pytest.TestReport,
-    msg: str
-) -> None:
+def _debug_msg(report: pytest.TestReport, msg: str) -> None:
     if not DEBUG:
         return
     current_msg = getattr(report, "soft_assert_debug_msg", None)
