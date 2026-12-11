@@ -9,7 +9,7 @@ Changelog
 Change
 ------
 
-- Supression of the stack trace of the soft_assert raised exception (``SoftAssertionError``).
+- Supression of the stack trace for the soft_assert raised exception (``SoftAssertionError``).
 
 
 1.0.1
