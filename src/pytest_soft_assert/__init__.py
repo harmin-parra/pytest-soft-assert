@@ -75,6 +75,9 @@ def update_test_status(
     return report
 
 
+__all__ = ['update_test_status', 'SoftAssertionError']
+
+
 '''
 DEBUG = True
 
@@ -128,6 +131,3 @@ def _debug_append_section(report: pytest.TestReport) -> None:
     if len(output) > 0:
         report.sections.append(("Soft Assert Debug", '\n\n'.join(output)))
 '''
-
-
-__all__ = ['update_test_status', 'SoftAssertionError']
