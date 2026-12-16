@@ -10,6 +10,7 @@ from ..utils import (
 
 
 class DoesNotRaiseContext(BaseExceptionContext):
+
     def __init__(
         self,
         owner,
@@ -19,7 +20,7 @@ class DoesNotRaiseContext(BaseExceptionContext):
     ):
         super().__init__(owner, "does_not_raise", unexpected_exception, unexpected_match, msg)
 
-    def __exit__(self, exc_type, exc_value, traceback):
+    def __exit__(self, exc_type, exc_value, traceback) -> bool:
         super().__exit__(exc_type, exc_value, traceback)
 
         if exc_type is None:
@@ -46,7 +47,7 @@ class DoesNotRaiseContext(BaseExceptionContext):
 # Utility functions
 #
 
-def _get_exception_details_msg(details: dict[str, Optional[str]]):
+def _get_exception_details_msg(details: dict[str, Optional[str]]) -> str:
     """
     Return the last part of the soft assertion failure message containing
     the constructor arguments and notes of the raised exception.
@@ -75,7 +76,7 @@ def _build_default_message(
     unexpected_match: Optional[str],
     raised_exception: ExceptionInfo,
     matched_regex: bool
-):
+) -> str:
     """
     Return the default soft assertion failure message.
 
@@ -86,7 +87,7 @@ def _build_default_message(
         matched_regex: True if the raised exception's value or notes matched `unexpected_match`.
 
     Returns:
-        str: The formatted default failure message.
+        The formated default failure message.
     """
     message = None
     unexpected_match = unexpected_match if matched_regex else None

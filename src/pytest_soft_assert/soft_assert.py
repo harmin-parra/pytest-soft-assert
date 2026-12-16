@@ -1,5 +1,5 @@
 import pytest
-from typing import Literal, Optional
+from typing import Iterator, Literal, Optional, NoReturn
 from .context_managers.raises import RaisesContext
 from .context_managers.does_not_raise import DoesNotRaiseContext
 from .exception import SoftAssertionError
@@ -35,7 +35,7 @@ class SoftAssert:
         if fail_mode in ('fail', 'xfail'):
             self._fail_mode = fail_mode
 
-    def assert_all(self) -> None:
+    def assert_all(self) -> None | NoReturn:
         """
         Verify that all supplied verifications are true.
         Stop test execution if a verification is false.
@@ -189,7 +189,7 @@ class SoftAssert:
         expected_exception: Optional[type[Exception] | tuple[type[Exception]]] = None,
         match: Optional[str] = None,
         msg: str = None
-    ):
+    ) -> Iterator[pytest.ExceptionInfo[Exception]]:
         """
         Verify that a code block raises an exception type or one of its subclasses.
 
@@ -213,7 +213,7 @@ class SoftAssert:
         unexpected_exception: Optional[type[Exception] | tuple[type[Exception]]] = None,
         match: Optional[str] = None,
         msg: str = None
-    ):
+    ) -> Iterator[pytest.ExceptionInfo[Exception]]:
         """
         Verify that a code block raises does not raise an exception type or one of its subclasses.
 

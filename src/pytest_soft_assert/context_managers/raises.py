@@ -21,7 +21,7 @@ class RaisesContext(BaseExceptionContext):
     ):
         super().__init__(owner, "raises", expected_exception, expected_match, msg)
 
-    def __exit__(self, exc_type, exc_value, traceback):
+    def __exit__(self, exc_type, exc_value, traceback) -> bool:
         super().__exit__(exc_type, exc_value, traceback)
         if (
             exc_type is not None and
@@ -43,7 +43,7 @@ class RaisesContext(BaseExceptionContext):
 # Utility functions
 #
 
-def _get_exception_details_msg(details: dict[str, str]):
+def _get_exception_details_msg(details: dict[str, str]) -> str:
     """
     Return the last part of the soft assertion failure message containing
     the constructor arguments and notes of the raised exception.
@@ -71,7 +71,7 @@ def _build_default_message(
     expected_exception: Iterable[type[[Exception]]],
     expected_match: Optional[str],
     raised_exception: ExceptionInfo
-):
+) -> str:
     """
     Return the default soft assertion failure message.
 
@@ -81,7 +81,7 @@ def _build_default_message(
         raised_exception: The exception information captured during test execution.
 
     Returns:
-        str: The formatted default failure message.
+        The formated default failure message.
     """
     message = None
     expected_exception_str = exception_tuple_to_str(expected_exception)
