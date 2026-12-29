@@ -8,28 +8,28 @@ def update_test_status(
     item: pytest.Item,
     call: pytest.CallInfo,
     external_call: bool = True
-) -> pytest.TestReport:
+) -> tuple[pytest.TestReport, pytest.CallInfo]:
     """
     Modify the test result status according to the soft assertion verifications.
     """
     if call.when != "call" or "soft_assert" not in item.funcargs:
-        return report
+        return report, call
     # Get the 'soft_assert' fixture if it was declared in test signature
     if "soft_assert" in item.fixturenames:
         fx_soft_assert: SoftAssert = item.funcargs["soft_assert"]
     else:
-        return report
+        return report, call
 
     # if external_call:
     #     _debug_msg(report, "pytest_soft_assert was called by another plugin\n")
 
-    if len(getattr(fx_soft_assert._exc, "__notes__", [])) > 0:
-        excinfo = pytest.ExceptionInfo.from_exc_info((type(fx_soft_assert._exc), fx_soft_assert._exc, None))
-        setattr(report, "softexcinfo", excinfo)
     if len(getattr(fx_soft_assert._exc, "__notes__", [])) == 0:
-        # _debug_msg(report, "Nothing to do. Soft assertion passed or failed during test execution\n")
+        # _debug_msg(report, "Nothing to do. No soft assertions were reported.\n")
         # _debug_append_section(report)
-        return report
+        return report, call
+
+    excinfo = pytest.ExceptionInfo.from_exc_info((type(fx_soft_assert._exc), fx_soft_assert._exc, None))
+    setattr(call, "softexcinfo", excinfo)
 
     # _debug_phase(report, item, call, "before")
 
@@ -72,7 +72,7 @@ def update_test_status(
 
     # _debug_phase(report, item, call, "after")
     # _debug_append_section(report)
-    return report
+    return report, call
 
 
 __all__ = ['update_test_status', 'SoftAssertionError']

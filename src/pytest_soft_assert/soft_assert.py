@@ -46,9 +46,9 @@ class SoftAssert:
         """
         if len(getattr(self._exc, "__notes__", [])) > 0:
             if self._fail_mode == "fail":
-                pytest.fail.Exception(pytrace=False)
+                raise pytest.fail.Exception(pytrace=False)
             else:
-                pytest.xfail.Exception(pytrace=False)
+                raise pytest.xfail.Exception(msg="", pytrace=False)
 
     #
     # Method-style verifications
@@ -63,7 +63,7 @@ class SoftAssert:
             msg: The message to display if the verification fails.
         """
         if not condition:
-            self._exc.add_note(build_assertion_message(None, msg))
+            self._exc.add_note(build_assertion_message("Verification failed", msg))
 
     def equal(self, actual: object, expected: object, msg: Optional[str] = None) -> None:
         """

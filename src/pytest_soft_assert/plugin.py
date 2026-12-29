@@ -36,7 +36,7 @@ def soft_assert(request):
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
-    report = update_test_status(report, item, call, False)
+    report, call = update_test_status(report, item, call, False)
     outcome.force_result(report)
-    if hasattr(report, "softexcinfo") and hasattr(report.softexcinfo.value, "__notes__"):
-        report.sections.append(("Captured soft assertions", "\n\n".join(report.softexcinfo.value.__notes__)))
+    if hasattr(call, "softexcinfo") and hasattr(call.softexcinfo.value, "__notes__"):
+        report.sections.append(("Captured soft assertions", "\n\n".join(call.softexcinfo.value.__notes__)))

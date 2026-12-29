@@ -3,6 +3,15 @@ Changelog
 =========
 
 
+2.0.0
+=====
+
+Bug fix
+~~~~~~~
+
+- assert_all method not working as expected.
+
+
 1.0.2
 =====
 

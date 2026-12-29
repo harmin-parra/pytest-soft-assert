@@ -372,4 +372,4 @@ This is a code snippet that other plugins can include:
         item.config.pluginmanager.has_plugin("pytest_soft_assert")
     ):
         pytest_soft_assert = item.config.pluginmanager.get_plugin("pytest_soft_assert")
-        report = pytest_soft_assert.update_test_status(report, item, call)
+        report, call = pytest_soft_assert.update_test_status(report, item, call)

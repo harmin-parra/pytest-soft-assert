@@ -2,7 +2,7 @@
 
 This plugin allows you to include soft assertions in your tests.
 
-The failed soft assertions can either trigger a **failed** or an **xfailed** tests status.
+The failed soft assertions can either trigger a **failed** or an **xfailed** test status.
 
 ![](https://img.shields.io/badge/license-MIT%202.0-blue.svg)
 
