@@ -21,10 +21,10 @@ def update_test_status(
         return report, call
 
     # if external_call:
-    #     _debug_msg(report, "pytest_soft_assert was called by another plugin\n")
+    #     _debug_header(report, "pytest_soft_assert was called by another plugin\n")
 
     if len(getattr(fx_soft_assert._exc, "__notes__", [])) == 0:
-        # _debug_msg(report, "Nothing to do. No soft assertions were reported.\n")
+        # _debug_header(report, "Nothing to do. No soft assertions were reported.\n")
         # _debug_append_section(report)
         return report, call
 
@@ -82,12 +82,12 @@ __all__ = ['update_test_status', 'SoftAssertionError']
 DEBUG = True
 
 
-def _debug_msg(report: pytest.TestReport, msg: str) -> None:
+def _debug_header(report: pytest.TestReport, msg: str) -> None:
     if not DEBUG:
         return
-    current_msg = getattr(report, "soft_assert_debug_msg", None)
+    current_msg = getattr(report, "soft_assert_debug_header", None)
     msg = msg if current_msg is None else current_msg + '\n' + msg
-    setattr(report, "soft_assert_debug_msg", msg)
+    setattr(report, "soft_assert_debug_header", msg)
 
 
 def _debug_phase(
@@ -107,27 +107,27 @@ def _debug_phase(
         if hasattr(call.excinfo, "value") and hasattr(call.excinfo, "typename"):
             debug.append(f"{indent}exc.type: {call.excinfo.typename}")
             debug.append(f"{indent}exc.value: {call.excinfo.value}")
-            if hasattr(call.excinfo.value, "output"):
+            if hasattr(call.excinfo.value, "msg"):
                 debug.append(f"{indent}exc.msg: {call.excinfo.value.msg}")
         if item.get_closest_marker("xfail"):
             debug.append(f"{indent}mark.xfail: {item.get_closest_marker('xfail')}")
     if len(debug) > 0:
-        setattr(report, f"soft_assert_debug_msg_{phase}", '\n'.join(debug))
+        setattr(report, f"soft_assert_debug_{phase}", '\n'.join(debug))
 
 
 def _debug_append_section(report: pytest.TestReport) -> None:
     if not DEBUG:
         return
     output = []
-    if hasattr(report, "soft_assert_debug_msg"):
-        output.append(report.soft_assert_debug_msg)
-        delattr(report, "soft_assert_debug_msg")
-    if hasattr(report, "soft_assert_debug_msg_before"):
-        output.append(f"Before result update\n{report.soft_assert_debug_msg_before}")
-        delattr(report, "soft_assert_debug_msg_before")
-    if hasattr(report, "soft_assert_debug_msg_after"):
-        output.append(f"After result update\n{report.soft_assert_debug_msg_after}")
-        delattr(report, "soft_assert_debug_msg_after")
+    if hasattr(report, "soft_assert_debug_header"):
+        output.append(report.soft_assert_debug_header)
+        delattr(report, "soft_assert_debug_header")
+    if hasattr(report, "soft_assert_debug_before"):
+        output.append(f"Before result update\n{report.soft_assert_debug_before}")
+        delattr(report, "soft_assert_debug_before")
+    if hasattr(report, "soft_assert_debug_after"):
+        output.append(f"After result update\n{report.soft_assert_debug_after}")
+        delattr(report, "soft_assert_debug_after")
     if len(output) > 0:
         report.sections.append(("Soft Assert Debug", '\n\n'.join(output)))
 '''
