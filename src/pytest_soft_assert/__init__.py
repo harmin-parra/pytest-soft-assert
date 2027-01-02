@@ -108,7 +108,7 @@ def _debug_phase(
             debug.append(f"{indent}exc.type: {call.excinfo.typename}")
             debug.append(f"{indent}exc.value: {call.excinfo.value}")
             if hasattr(call.excinfo.value, "msg"):
-                debug.append(f"{indent}exc.msg: {call.excinfo.value.msg}")
+                debug.append(f"{indent}exc.reason: {call.excinfo.value.msg}")
         if item.get_closest_marker("xfail"):
             debug.append(f"{indent}mark.xfail: {item.get_closest_marker('xfail')}")
     if len(debug) > 0:
